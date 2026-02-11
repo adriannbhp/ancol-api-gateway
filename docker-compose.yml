@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    build: .
+    container_name: api-gateway-ancol
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - AUTH_SERVICE_URL=http://host.docker.internal:8000
+      - USER_SERVICE_URL=http://host.docker.internal:3001
+      - PRODUCT_SERVICE_URL=http://host.docker.internal:3002
+      - ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8080
+      - AUTH_RATE_LIMIT=20
+      # host.docker.internal allows access to localhost of the host machine (Windows/Mac)
+      # For Linux, you might need extra config or use network_mode: "host"
+    networks:
+      - microservices-net
+    restart: unless-stopped
+
+networks:
+  microservices-net:
+    driver: bridge
